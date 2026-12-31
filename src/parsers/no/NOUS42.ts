@@ -122,15 +122,15 @@ export class Nous42Header implements IWmoObject {
         // Extract valid dates
         const validRange = p.assert(
             'Expected TCPOD valid line "VALID ##/####Z TO ##/####Z MONTHNAME 20##"',
-            /VALID (\d{2})\/(\d{4}Z?)(?:\s+\w+)? TO (\d{2})\/(\d{4}Z?) (\w+) (\d{4})/);
-        //   VALID 1:DAY  / 2:TIME   NA:MONTH    TO 3:DAY  / 4:TIME    5:MON 6:YEAR
+            /VALID (\d{2})\/(\d{4}Z?)(\s+\w+)?(\s+\d{4})? TO (\d{2})\/(\d{4}Z?) (\w+) (\d{4})/);
+        //           VALID 1:DAY  / 2:TIME   3:MONTH  4:YEAR       TO 5:DAY  / 6:TIME    7:MON 8:YEAR
 
         // First, parse the end date, since it may be needed for the start date context
-        this.end = new WmoDate(`${validRange[4]} ${validRange[3]} ${validRange[5]} ${validRange[6]}`, 'HHmmX dd MMMM yyyy');
+        this.end = new WmoDate(`${validRange[6]} ${validRange[5]} ${validRange[7]} ${validRange[8]}`, 'HHmmX dd MMMM yyyy');
 
         // If the end date is the start of a month, use the issued date as the date context for the start date
         this.start = new WmoDate(`${validRange[2]} ${validRange[1]}`, 'HHmmX dd',
-            validRange[3] === '01' ? this.issued : this.end);
+            validRange[5] === '01' ? this.issued : this.end);
 
         // Extract TCPOD number
         const tcpodNo = p.assert(
